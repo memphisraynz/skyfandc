@@ -1,14 +1,6 @@
-packages:
-  skyfan.tuya_fan: !include
-    file: supplemental/tuya_fan.yaml
-  skyfan.tuya_light: !include
-    file: supplemental/tuya_light.yaml
-
 substitutions:
   device_name: skyfandc
   device_friendly_name: skyfandc
-  skyfan_model: "SKY1203"
-  temp_name: ${device_friendly_name} Temperature
   light_name: ${device_friendly_name} Light
   fan_name: ${device_friendly_name} Fan
   uart_tx: uart_tx
@@ -20,7 +12,7 @@ esphome:
   name_add_mac_suffix: false
   project:
     name: memphisraynz.skyfandc_esp32
-    version: "0.9.5"
+    version: "1.0.0"
 
 esp32:
   board: esp32-s3-devkitc-1
@@ -59,8 +51,76 @@ uart:
   rx_full_threshold: 8
 
 switch:
+  # Onboard LED
   - platform: gpio
     pin:
       number: 2
       inverted: true
     id: led
+
+# Tuya datapoints: 1 on/off, 3 speed (1-5), 8 direction
+fan:
+  - id: skyfan
+    platform: tuya
+    tuya_id: tuyamcu
+    name: ${fan_name}
+    switch_datapoint: 1
+    speed_datapoint: 3
+    direction_datapoint: 8
+    speed_count: 5
+
+# Tuya datapoints: 15 on/off, 16 brightness (0-5)
+light:
+  - id: skyfan_light
+    platform: tuya
+    tuya_id: tuyamcu
+    name: ${light_name}
+    switch_datapoint: 15
+    dimmer_datapoint: 16
+    min_value: 0
+    max_value: 5
+    restore_mode: RESTORE_DEFAULT_OFF
+
+select:
+  # Tuya datapoint 2: fan mode
+  - id: fan_mode
+    platform: tuya
+    tuya_id: tuyamcu
+    name: ${fan_name} Mode
+    enum_datapoint: 2
+    options:
+      0: Normal
+      1: Eco
+      2: Sleep
+
+  # Tuya datapoint 22: off timer
+  - id: fan_timer
+    platform: tuya
+    tuya_id: tuyamcu
+    name: ${fan_name} Timer
+    enum_datapoint: 22
+    options:
+      0: "Off"
+      1: 1 hour
+      2: 2 hours
+      3: 3 hours
+      4: 4 hours
+      5: 5 hours
+      6: 6 hours
+      7: 7 hours
+      8: 8 hours
+      9: 9 hours
+      10: 10 hours
+      11: 11 hours
+      12: 12 hours
+
+  # Tuya datapoint 19: light colour
+  - id: light_colour
+    platform: tuya
+    tuya_id: tuyamcu
+    name: ${light_name} Colour
+    enum_datapoint: 19
+    options:
+      0: Cool
+      1: Natural
+      2: Warm
