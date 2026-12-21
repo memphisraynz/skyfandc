@@ -81,6 +81,16 @@ light:
     max_value: 5
     restore_mode: RESTORE_DEFAULT_OFF
 
+number:
+  - id: light_level
+    platform: tuya
+    tuya_id: tuyamcu
+    name: ${light_name} Level
+    number_datapoint: 16
+    min_value: 1
+    max_value: 5
+    step: 1
+
 select:
   # Tuya datapoint 2: fan mode
   - id: fan_mode
